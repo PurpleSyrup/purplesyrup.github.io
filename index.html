@@ -105,6 +105,10 @@ li .price{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowra
   .bulb{animation:tw 3s ease-in-out infinite}
   .snow i{animation:fall linear infinite}
 }
+.tag{padding-top:20px;background-image:radial-gradient(circle at 12px 0,#F2F7F6 8px,transparent 9px);background-size:24px 10px;background-repeat:repeat-x;background-position:left top}
+.foot{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:34px;color:var(--berry);font-family:"Bricolage Grotesque",Georgia,"Times New Roman",serif;font-weight:700;font-size:1.3rem}
+.foot svg{width:76px;height:34px}
+.foot small{font:500 .9rem Figtree,system-ui,sans-serif;color:var(--muted)}
 .start{padding:28px 18px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:14px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .savebar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
@@ -132,6 +136,10 @@ li .price{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowra
   var edit=false,dirty=false,artifact=null,status="";
   var bought={};
   try{bought=JSON.parse(localStorage.getItem("wishlist-bought")||"{}")||{};}catch(e){bought={};}
+  function footer(){
+    var holly='<svg viewBox="0 0 72 32" aria-hidden="true"><path d="M36 17C28 3 12 4 6 13c9 5 21 6 30 4z" fill="#3E8E75"/><path d="M36 17C44 3 60 4 66 13c-9 5-21 6-30 4z" fill="#2F7A63"/><circle cx="36" cy="20" r="4.5" fill="var(--berry)"/><circle cx="30" cy="23" r="4.5" fill="var(--berry)"/><circle cx="42" cy="23" r="4.5" fill="var(--berry)"/></svg>';
+    return '<div class="foot">'+holly+'<span>Merry Christmas!</span>'+(data.name?'<small>With love, '+esc(data.name)+'</small>':'')+'</div>';
+  }
   function buyBox(i){return '<input type="checkbox" class="buy" data-buy="'+i.id+'"'+(bought[i.id]?' checked':'')+' aria-label="Bought: '+esc(i.name)+'">';}
   function subText(items){var n=edit?0:items.filter(function(i){return bought[i.id];}).length;return n?n+" of "+items.length+" bought":items.length+(items.length===1?" item":" items");}
   var GROUPS=[[1,"Top picks","★"],[2,"Would love","✦"],[3,"Nice to have","❅"]];
@@ -242,7 +250,7 @@ li .price{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowra
         '<div><button class="btn" type="submit">Add to list</button></div></form>';
     }
 
-    if(!edit&&data.items.length)h+='<p class="hint buyhint">Tick an ornament when you buy something. Your ticks are saved on this device only.</p>';
+    
     var total=0;
     var any=data.items.length>0;
     if(!any){
@@ -261,7 +269,7 @@ li .price{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowra
       });
     }
     if(any){
-      h+='<div class="tools"><button class="btn ghost" data-act="copy">Copy as text</button><button class="btn ghost" data-act="print">Print</button></div>';
+      
       if(status)h+='<p class="hint" role="status">'+esc(status)+'</p>';
     }
     if(edit){
@@ -269,6 +277,7 @@ li .price{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowra
         (dirty?'<span class="dirty">Unsaved changes</span>':'<span>'+(artifact?'The shared link shows what you last saved.':'Saved on this device only.')+'</span>')+
         '<button class="btn" data-act="save"'+(dirty?'':' disabled')+'>'+(artifact?'Save and update link':'Save')+'</button></div>';
     }
+    h+=footer();
     app.innerHTML=h;
   }
 
@@ -347,8 +356,8 @@ li .price{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowra
     var del=b.getAttribute("data-del"),act=b.getAttribute("data-act"),lp=b.getAttribute("data-logprice");
     if(lp){logPrice(lp);return;}
     if(del){data.items=data.items.filter(function(i){return i.id!==del;});dirty=true;status="";render();}
-    else if(act==="copy")copyText();
-    else if(act==="print")window.print();
+    
+    
     else if(act==="save")save();
   });
   app.addEventListener("change",function(e){
